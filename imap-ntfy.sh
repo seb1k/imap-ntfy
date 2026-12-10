@@ -139,7 +139,7 @@ do
 	echo "Connection..."
 	PIDopenssl=-1
 
-	while read -r line ; do
+	while IFS= read -r line; do
 	  # Debug info, turn this off for silent operation
 	  #echo "----------------------------------------"
 	  #echo "IMAP: $line"
@@ -159,7 +159,7 @@ do
 	  fi
 
 	  if echo "$line" | grep "FETCH (UID"; then
-		LASTUID=$(echo $line | grep -o -P '(?<=UID ).*(?=\))' | cut -d ' ' -f 1)
+		LASTUID=$(echo "$line" | grep -o -P '(?<=UID ).*(?=\))' | cut -d ' ' -f 1)
 		#echo "NEW LASTUID : $LASTUID"
 				
 
@@ -177,7 +177,7 @@ else
 
 		  if [[ "$FROMSUBJECTgo" -eq 1  ]]; then
 		  
-			lineclean=$(echo $line | tr -d '\r'| xargs -0)
+			lineclean="${line//$'\r'/}"
 			[[ $lineclean == ")" ]] && lineclean=""
 			
 			if [[ $line == ". OK Fetch completed"* && $FROMSUBJECT == *"From:"* ]]; then
@@ -187,7 +187,7 @@ else
 				FROMSUBJECTgo=0
 			fi
 			
-			FROMSUBJECT+=$lineclean
+			[ "$FROMSUBJECTgo" -eq 1 ] && FROMSUBJECT+="$lineclean"
 		  fi
 	fi  
 
